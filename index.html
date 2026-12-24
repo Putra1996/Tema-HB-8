@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huawei Band 8 — Studio Tema & Wallpaper Kustom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">HB8</div>
+      <div>
+        <h1>Huawei Band 8 Theme Studio</h1>
+        <p class="subtitle">Desain &amp; kustomisasi wallpaper tampilan jam (194 × 368 px AMOLED)</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnReset" class="btn btn-ghost" title="Reset ke pengaturan awal">Reset</button>
+      <button type="button" id="btnExportJson" class="btn btn-ghost" title="Simpan konfigurasi tema (.json)">Simpan JSON</button>
+      <label class="btn btn-ghost file-btn" title="Muat konfigurasi tema (.json)">
+        Muat JSON
+        <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+      </label>
+      <button type="button" id="btnGuide" class="btn btn-secondary">Panduan Pasang</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Live Huawei Band 8 Preview -->
+    <section class="preview-panel">
+      <div class="preview-toolbar">
+        <div class="mode-pills" role="group" aria-label="Mode Tampilan">
+          <button type="button" class="pill active" data-mode="normal">Layar Aktif</button>
+          <button type="button" class="pill" data-mode="aod">Mode AOD</button>
+        </div>
+        <div class="live-clock-toggle">
+          <label class="switch-inline">
+            <input type="checkbox" id="chkLiveTime" checked />
+            <span>Jam Real-time</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="watch-stage">
+        <div class="band-strap top-strap"></div>
+        <div class="band-body">
+          <div class="band-button" title="Tombol Samping Huawei Band 8"></div>
+          <div class="band-screen-bezel">
+            <canvas id="watchCanvas" width="194" height="368" aria-label="Pratinjau Layar Huawei Band 8"></canvas>
+            <div class="screen-glare"></div>
+          </div>
+        </div>
+        <div class="band-strap bottom-strap"></div>
+      </div>
+
+      <div class="preview-meta">
+        <span>Resolusi: <strong>194 × 368 px</strong></span>
+        <span>Rasio: <strong>1 : 1.90</strong></span>
+        <span>Layar: <strong>1.47" AMOLED</strong></span>
+      </div>
+
+      <div class="export-bar">
+        <button type="button" id="btnDownloadWallpaper" class="btn btn-primary">
+          Unduh Wallpaper (194×368)
+        </button>
+        <button type="button" id="btnDownloadPreview" class="btn btn-secondary">
+          Unduh Tampilan Jam (PNG)
+        </button>
+      </div>
+      <p class="export-hint">
+        Tip: Gunakan <strong>Unduh Wallpaper</strong> untuk dipasang lewat fitur <em>Galeri</em> di aplikasi Huawei Health, sehingga jam tetap dinamis dan akurat.
+      </p>
+    </section>
+
+    <!-- Right: Controls -->
+    <section class="controls-panel">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="wallpaper" role="tab">Wallpaper</button>
+        <button type="button" class="tab" data-tab="clock" role="tab">Gaya Jam</button>
+        <button type="button" class="tab" data-tab="widgets" role="tab">Widget &amp; Data</button>
+        <button type="button" class="tab" data-tab="colors" role="tab">Warna &amp; Tema</button>
+      </div>
+
+      <!-- TAB: WALLPAPER -->
+      <div class="tab-content active" id="tab-wallpaper">
+        <div class="card">
+          <h3>Unggah Wallpaper Kustom</h3>
+          <p class="helper">Pilih foto dari galeri/komputer. Gambar otomatis di-crop ke rasio Huawei Band 8 (194×368).</p>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="inputWallpaper" accept="image/*" hidden />
+            <div class="upload-icon">+</div>
+            <div class="upload-text">
+              <strong>Klik atau seret gambar ke sini</strong>
+              <span>PNG, JPG, WEBP — otomatis disesuaikan</span>
+            </div>
+          </div>
+          <div class="row-actions" id="customImgActions" hidden>
+            <span id="customImgName" class="file-name">wallpaper.jpg</span>
+            <button type="button" id="btnClearWallpaper" class="btn-link-danger">Hapus Foto</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Wallpaper Bawaan</h3>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Penyesuaian Wallpaper</h3>
+          <div class="control-group">
+            <div class="control-label">
+              <label for="rngZoom">Zoom / Skala</label>
+              <span id="valZoom">100%</span>
+            </div>
+            <input type="range" id="rngZoom" min="100" max="250" value="100" />
+          </div>
+
+          <div class="control-row-2">
+            <div class="control-group">
+              <div class="control-label">
+                <label for="rngOffsetX">Posisi X</label>
+                <span id="valOffsetX">0%</span>
+              </div>
+              <input type="range" id="rngOffsetX" min="-50" max="50" value="0" />
+            </div>
+            <div class="control-group">
+              <div class="control-label">
+                <label for="rngOffsetY">Posisi Y</label>
+                <span id="valOffsetY">0%</span>
+              </div>
+              <input type="range" id="rngOffsetY" min="-50" max="50" value="0" />
+            </div>
+          </div>
+
+          <div class="control-row-2">
+            <div class="control-group">
+              <div class="control-label">
+                <label for="rngDim">Overlay Gelap</label>
+                <span id="valDim">25%</span>
+              </div>
+              <input type="range" id="rngDim" min="0" max="85" value="25" />
+            </div>
+            <div class="control-group">
+              <div class="control-label">
+                <label for="rngBlur">Blur</label>
+                <span id="valBlur">0 px</span>
+              </div>
+              <input type="range" id="rngBlur" min="0" max="16" value="0" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="rngBrightness">Kecerahan</label>
+              <span id="valBrightness">100%</span>
+            </div>
+            <input type="range" id="rngBrightness" min="40" max="140" value="100" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: CLOCK -->
+      <div class="tab-content" id="tab-clock">
+        <div class="card">
+          <h3>Layout Jam</h3>
+          <div class="choice-grid" id="clockStyleGrid">
+            <button type="button" class="choice-btn active" data-style="stacked">
+              <span class="choice-preview">10<br/>09</span>
+              <span>Stacked Besar</span>
+            </button>
+            <button type="button" class="choice-btn" data-style="digital">
+              <span class="choice-preview">10:09</span>
+              <span>Digital Klasik</span>
+            </button>
+            <button type="button" class="choice-btn" data-style="minimal">
+              <span class="choice-preview">10·09</span>
+              <span>Minimalis</span>
+            </button>
+            <button type="button" class="choice-btn" data-style="hybrid">
+              <span class="choice-preview">◷ 10:09</span>
+              <span>Hybrid Ring</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tipografi &amp; Posisi</h3>
+          <div class="control-group">
+            <label for="selFont">Jenis Font</label>
+            <select id="selFont">
+              <option value="Inter">Inter (Modern Bersih)</option>
+              <option value="Space Grotesk">Space Grotesk (Geometris)</option>
+              <option value="Orbitron">Orbitron (Futuristik)</option>
+              <option value="JetBrains Mono">JetBrains Mono (Digital)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>Posisi Jam</label>
+            <div class="segmented" id="clockPosGroup">
+              <button type="button" data-pos="top">Atas</button>
+              <button type="button" class="active" data-pos="center">Tengah</button>
+              <button type="button" data-pos="bottom">Bawah</button>
+            </div>
+          </div>
+
+          <div class="control-row-2">
+            <div class="control-group">
+              <label>Format Waktu</label>
+              <div class="segmented" id="timeFormatGroup">
+                <button type="button" class="active" data-format="24">24 Jam</button>
+                <button type="button" data-format="12">12 Jam</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <div class="control-label">
+                <label for="rngClockSize">Ukuran Jam</label>
+                <span id="valClockSize">100%</span>
+              </div>
+              <input type="range" id="rngClockSize" min="75" max="125" value="100" />
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>Tampilkan Tanggal &amp; Hari</span>
+              <input type="checkbox" id="chkDate" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Tampilkan Detik</span>
+              <input type="checkbox" id="chkSeconds" />
+            </label>
+            <label class="toggle-item">
+              <span>Efek Bayangan Teks (Shadow)</span>
+              <input type="checkbox" id="chkShadow" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Panel Kaca di Belakang Jam</span>
+              <input type="checkbox" id="chkGlass" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card" id="manualTimeCard" hidden>
+          <h3>Atur Waktu Pratinjau Manual</h3>
+          <div class="control-row-2">
+            <div class="control-group">
+              <label for="numHour">Jam</label>
+              <input type="number" id="numHour" min="0" max="23" value="10" />
+            </div>
+            <div class="control-group">
+              <label for="numMinute">Menit</label>
+              <input type="number" id="numMinute" min="0" max="59" value="9" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: WIDGETS -->
+      <div class="tab-content" id="tab-widgets">
+        <div class="card">
+          <h3>Komplikasi / Widget</h3>
+          <p class="helper">Pilih data yang ingin ditampilkan di layar jam Huawei Band 8.</p>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>Baterai (%)</span>
+              <input type="checkbox" id="chkBattery" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Langkah Kaki (Steps)</span>
+              <input type="checkbox" id="chkSteps" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Detak Jantung (BPM)</span>
+              <input type="checkbox" id="chkHeart" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Kalori (kcal)</span>
+              <input type="checkbox" id="chkCalories" />
+            </label>
+            <label class="toggle-item">
+              <span>Cuaca (°C)</span>
+              <input type="checkbox" id="chkWeather" checked />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Simulasi Nilai Data</h3>
+          <div class="control-row-2">
+            <div class="control-group">
+              <label for="inpSteps">Langkah</label>
+              <input type="number" id="inpSteps" min="0" max="99999" value="7842" />
+            </div>
+            <div class="control-group">
+              <label for="inpBattery">Baterai (%)</label>
+              <input type="number" id="inpBattery" min="1" max="100" value="84" />
+            </div>
+            <div class="control-group">
+              <label for="inpHeart">Detak Jantung</label>
+              <input type="number" id="inpHeart" min="40" max="200" value="72" />
+            </div>
+            <div class="control-group">
+              <label for="inpCalories">Kalori (kcal)</label>
+              <input type="number" id="inpCalories" min="0" max="9999" value="340" />
+            </div>
+            <div class="control-group">
+              <label for="inpTemp">Suhu (°C)</label>
+              <input type="number" id="inpTemp" min="-20" max="55" value="28" />
+            </div>
+            <div class="control-group">
+              <label for="inpName">Label / Nama</label>
+              <input type="text" id="inpName" maxlength="16" placeholder="cth: Putra" value="" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: COLORS -->
+      <div class="tab-content" id="tab-colors">
+        <div class="card">
+          <h3>Warna Teks &amp; Aksen</h3>
+          <div class="control-row-2">
+            <div class="control-group">
+              <label for="clrPrimary">Warna Jam</label>
+              <div class="color-picker-wrap">
+                <input type="color" id="clrPrimary" value="#FFFFFF" />
+                <input type="text" id="txtPrimary" value="#FFFFFF" maxlength="7" />
+              </div>
+            </div>
+            <div class="control-group">
+              <label for="clrAccent">Warna Aksen / Widget</label>
+              <div class="color-picker-wrap">
+                <input type="color" id="clrAccent" value="#00E5FF" />
+                <input type="text" id="txtAccent" value="#00E5FF" maxlength="7" />
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Palet Cepat</label>
+            <div class="palette-grid" id="paletteGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Bingkai / Garis Aksen Layar</h3>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>Garis Border Neon Halus</span>
+              <input type="checkbox" id="chkBorder" />
+            </label>
+            <label class="toggle-item">
+              <span>Progress Ring Langkah (Hybrid)</span>
+              <input type="checkbox" id="chkStepGoal" checked />
+            </label>
+          </div>
+          <div class="control-group">
+            <label for="inpStepGoal">Target Langkah Harian</label>
+            <input type="number" id="inpStepGoal" min="1000" max="50000" step="500" value="10000" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Panduan -->
+  <div class="modal-backdrop" id="guideModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="modal-header">
+        <h2 id="guideTitle">Cara Memasang Wallpaper di Huawei Band 8</h2>
+        <button type="button" id="btnCloseGuide" class="btn-icon" aria-label="Tutup">×</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-steps">
+          <li>Klik tombol <strong>Unduh Wallpaper (194×368)</strong> untuk menyimpan gambar wallpaper yang sudah Anda atur (termasuk zoom, posisi, kecerahan, dan overlay gelap).</li>
+          <li>Buka aplikasi <strong>Huawei Health</strong> di ponsel Anda.</li>
+          <li>Masuk ke menu <strong>Perangkat (Devices)</strong> → pilih <strong>HUAWEI Band 8</strong>.</li>
+          <li>Ketuk <strong>Tampilan jam (Watch faces)</strong> → pilih tab <strong>Saya (Mine)</strong> → buka <strong>Galeri (Gallery)</strong>.</li>
+          <li>Tambahkan gambar wallpaper yang baru diunduh, lalu sesuaikan posisi jam dan warna teks sesuai pratinjau studio ini.</li>
+          <li>Ketuk <strong>Simpan (Save)</strong> untuk mengirim tema ke Huawei Band 8 Anda.</li>
+        </ol>
+        <div class="guide-note">
+          <strong>Catatan:</strong> Tombol <em>Unduh Tampilan Jam (PNG)</em> menyimpan mockup lengkap dengan jam &amp; widget untuk dibagikan atau dijadikan referensi desain.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
